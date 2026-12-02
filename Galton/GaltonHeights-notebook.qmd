@@ -1,0 +1,99 @@
+---
+title: "Regression Activity Notebook"
+format: html
+---
+
+# Setup
+
+The following chunks set up the activity.
+
+```{r}
+library(tidyverse)
+
+# Make sure the dataset is in the same folder as this notebook
+filename <- "GaltonsFamilyHeights.txt"
+df_raw <- read_table(filename)
+```
+
+```{r}
+df_data <- 
+  df_raw %>% 
+  mutate(across(-gender, as.numeric))
+df_data
+```
+
+
+```{r}
+df_data %>% 
+  filter(gender %in% c("male", "female")) %>% 
+  
+  ggplot(aes(midparentHeight, childHeight, color = gender)) +
+  geom_point() +
+  geom_smooth(method = "lm", linetype = "dashed", se = FALSE) +
+  scale_color_discrete(name = "Child") +
+  theme_minimal() +
+  theme(
+    legend.position = c(0.9, 0.1),
+    aspect.ratio = 0.75,
+  ) +
+  labs(
+    x = "Parent Mid-Height (in)",
+    y = "Child Height (in)",
+    caption = "Mid-height is the average of mother and father heights."
+  )
+```
+
+# Regression
+
+Modify the formula below to change the regression model.
+
+```{r}
+df_data %>% 
+  
+  lm(
+    # Modify the regression formula to change the model
+    formula = childNum ~ children + gender + childHeight
+  ) %>% 
+  summary()
+```
+
+```{r}
+set.seed(101)
+n_size <- 567
+
+df_train <-
+  df_data %>% 
+  slice_sample(n = n_size)  
+  
+df_validate <-
+  anti_join(
+    df_data,
+    df_train,
+    by = "row"
+  )
+
+fit_child_num <-
+  df_train %>% 
+  
+  lm(
+    # Modify the regression formula to change the model
+    formula = childNum ~ children + childHeight
+  ) 
+
+fit_child_num %>% 
+  summary()
+
+library(modelr)
+
+df_train %>%
+  add_predictions(
+    model = fit_child_num,
+    var = "child_num_pred"
+  ) %>%
+
+  ggplot(aes(childNum, child_num_pred)) +
+  geom_abline(slope = 1, intercept = 0, color = "grey50", size = 2) +
+  geom_point()
+```
+
+
