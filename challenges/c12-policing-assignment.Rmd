@@ -1,7 +1,7 @@
 ---
 title: "Massachusetts Highway Stops"
-author: "(Your name here)"
-date: 2020-
+author: "Karis Moon"
+date: 2026-11-23
 output:
   github_document:
     toc: true
@@ -49,7 +49,7 @@ library(broom)
 
 ```{r q1-task}
 ## TODO: Download the data, move to your data folder, and load it
-filename <- NA_character_
+filename <- './data/ma_statewide_2020_04_01.rds'
 df_data <- readRDS(filename)
 ```
 
@@ -58,12 +58,19 @@ df_data <- readRDS(filename)
 
 ### __q2__ Do your "first checks" on the dataset. What are the basic facts about this dataset?
 
+```{r}
+df_data %>% 
+  glimpse()
+```
+
 
 **Observations**:
 
 - What are the basic facts about this dataset?
-- (Your responses here)
-- ...
+- There are 24 columns and 3,416,238 different rows
+- There appears to be one row per stop, with details about the arrest like date, location, type, county, subject details, outcome, and more details about the nature of the arrest recorded.
+- There are a lot of NAs in columns about contraband, frisk_performed, search_basis
+
 
 Note that we have both a `subject_race` and `race_Raw` column. There are a few possibilities as to what `race_Raw` represents:
 
@@ -76,14 +83,27 @@ Let's try to distinguish between these two possibilities.
 
 ```{r q3-task}
 ## TODO: Determine the factor levels for subject_race and raw_Race
+df_data %>% 
+  ggplot(aes(subject_race)) +
+  geom_bar()
+
+df_data %>% 
+  ggplot(aes(raw_Race)) +
+  geom_bar() +
+  theme(axis.text.x = element_text(angle = 270, vjust = 0.5, hjust = 0))
 ```
 
 **Observations**:
 
 - What are the unique values for `subject_race`?
+asian/pacific islander, black, hispanic, white, other, unknown, NA
 - What are the unique values for `raw_Race`?
+A, American Indian or Alaskan Native, Asian or Pacific Islander, Black, Hispanic, Middle Eastern or East Indian (South Asian), None - for no operator present citations only, White, NA
 - What is the overlap between the two sets?
+Asian or Pacific Islander, Black, Hispanic, White, NA
 - What is the difference between the two sets?
+subject_race has other and unknown
+raw_Race has A, American Indian or Alaskan Native, Middle Eastern or East Indian (South Asian), None
 
 ### __q4__ Check whether `subject_race` and `raw_Race` match for a large fraction of cases. Which of the two hypotheses above is most likely, based on your results?
 
@@ -91,6 +111,15 @@ Let's try to distinguish between these two possibilities.
 
 ```{r q4-task}
 ## TODO: Devise your own way to test the hypothesis posed above.
+df_data %>% 
+  mutate(
+    raw_Race = tolower(raw_Race),
+    raw_Race = replace_when(raw_Race, raw_Race == "asian or pacific islander" ~ "asian/pacific islander"),
+    race_match = (raw_Race == subject_race)
+  ) %>% 
+  # pull(raw_Race) %>% 
+  # unique()
+  summarize(mean(race_match, na.rm = TRUE))
 ```
 
 **Observations**
@@ -102,7 +131,7 @@ Between the two hypotheses:
 
 which is most plausible, based on your results?
 
-- (Your response here)
+- Since it matches 97.29% of the time, it's probably an unprocessed version of subject_race.
 
 ## Vis
 <!-- ------------------------- -->
@@ -111,15 +140,38 @@ which is most plausible, based on your results?
 
 (Note: Create as many chunks and visuals as you need)
 
+```{r}
+df_data %>% 
+  group_by(subject_age) %>% 
+  summarize(arrest_rate = mean(arrest_made, na.rm = TRUE)) %>%
+  ggplot(aes(subject_age, arrest_rate)) +
+  geom_col()
+
+df_data %>% 
+  group_by(subject_sex) %>% 
+  summarize(arrest_rate = mean(arrest_made, na.rm = TRUE)) %>%
+  ggplot(aes(subject_sex, arrest_rate)) +
+  geom_col()
+
+df_data %>% 
+  group_by(subject_race) %>% 
+  summarize(arrest_rate = mean(arrest_made, na.rm = TRUE)) %>%
+  mutate(subject_race = fct_reorder(subject_race, arrest_rate)) %>% 
+  ggplot(aes(subject_race, arrest_rate)) +
+  geom_col()
+```
+
+
 
 **Observations**:
 
 - How does `arrest_rate` tend to vary with `subject_age`?
-  - (Your response here)
+  - The highest peak is around teenagers, with 15 year olds having the highest rate of arrests.
+  - Besides that, arrest rates go slowly and steadily up until around age 30, where it decreases again.
 - How does `arrest_rate` tend to vary with `subject_sex`?
-  - (Your response here)
+  - Males have a little more than twice the arrest rate of females.
 - How does `arrest_rate` tend to vary with `subject_race`?
-  - (Your response here)
+  - Races in order of lowest to highest arrest rate are: asian, white, other, black, hispanic.
 
 # Modeling
 <!-- -------------------------------------------------- -->
@@ -147,9 +199,9 @@ fit_q6 %>% tidy()
 **Observations**:
 
 - Which `subject_race` levels are included in fitting the model?
-  - (Your response here)
+  - white, black, and hispanic.
 - Which `subject_race` levels have terms in the model?
-  - (Your response here)
+  - hispanic and white.
 
 You should find that each factor in the model has a level *missing* in its set of terms. This is because R represents factors against a *reference level*: The model treats one factor level as "default", and each factor model term represents a change from that "default" behavior. For instance, the model above treats `subject_sex==male` as the reference level, so the `subject_sexfemale` term represents the *change in probability* of arrest due to a person being female (rather than male).
 
@@ -163,17 +215,31 @@ By default `glm` uses the first factor level present as the reference level. The
 ## TODO: Re-fit the logistic regression, but set "white" as the reference
 ## level for subject_race
 
+fit_q7 <-
+  glm(
+    formula = arrest_made ~ subject_age + subject_race + subject_sex,
+    data = df_data %>%
+      filter(
+        !is.na(arrest_made),
+        subject_race %in% c("white", "black", "hispanic")
+      ) %>% 
+      mutate(subject_race = fct_relevel(subject_race, "white")),
+    family = "binomial"
+  )
+
 fit_q7 %>% tidy()
 ```
 
 **Observations**:
 
 - Which `subject_race` level has the highest probability of being arrested, according to this model? Which has the lowest probability?
-  - (Your response here)
+  - hispanic has the highest probability, white has the lowest probability
 - What could explain this difference in probabilities of arrest across race? List **multiple** possibilities.
-  - (Your response here)
+  - There might be a bigger Hispanic than Black population in MA.
+  - Counties/areas with bigger Hispanic populations might have more police.
+  - MA police might be highly discriminatory against Hispanic people.
 - Look at the set of variables in the dataset; do any of the columns relate to a potential explanation you listed?
-  - (Your response here)
+  - The county of arrest might be related to the second potential explanation if we join it with the racial breakdown of each county.
 
 One way we can explain differential arrest rates is to include some measure indicating the presence of an arrestable offense. We'll do this in a particular way in the next task.
 
@@ -182,21 +248,105 @@ One way we can explain differential arrest rates is to include some measure indi
 ```{r q8-task}
 ## TODO: Repeat the modeling above, but control for whether contraband was found
 ## during the police stop
+fit_q8 <-
+  glm(
+    formula = arrest_made ~ subject_age + subject_race + subject_sex + contraband_found,
+    data = df_data %>%
+      filter(
+        !is.na(arrest_made),
+        subject_race %in% c("white", "black", "hispanic")
+      ) %>% 
+      mutate(subject_race = fct_relevel(subject_race, "white")),
+    family = "binomial"
+  )
+
 fit_q8 %>% tidy()
 ```
 
 **Observations**:
 
 - How does controlling for found contraband affect the `subject_race` terms in the model?
-  - (Your response here)
+  - The intercept case becomes more likely, while the subject being Black has negative effects on the likelihood of getting arrested and the subject being Hispanic has lower effects.
 - What does the *finding of contraband* tell us about the stop? What does it *not* tell us about the stop?
-  - (Your response here)
+  - It tells us that the police officer searched the person who was stopped. In cases where a frisk was not performed or the data says NA for whatever reason, it does not tell us that the person was not carrying illegal goods.
 
 ### __q9__ Go deeper: Pose at least one more question about the data and fit at least one more model in support of answering that question.
 
+Are certain counties more likely to have arrests made?
+
+```{r}
+# Check if there are a good number of records for each county
+
+df_data %>% 
+  group_by(county_name) %>% 
+  summarize(count = n()) %>% 
+  arrange(desc(count))
+```
+
+
+```{r}
+fit_q9a <-
+  glm(
+    formula = arrest_made ~ county_name,
+    data = df_data %>% 
+      mutate(county_name = fct_relevel(county_name, "Worcester County")),
+    family = "binomial"
+  )
+
+fit_q9a %>% tidy()
+```
+
+Does race affect the likelihood of receiving a warning vs. citation vs. arrest?
+
+```{r}
+# Make sure outcomes are mutually exclusive
+df_data %>% 
+  filter(
+    (arrest_made == TRUE & citation_issued == TRUE) |
+    (arrest_made == TRUE & warning_issued == TRUE) |
+    (citation_issued == TRUE & warning_issued == TRUE)
+  )
+```
+
+```{r}
+# Make a new column showing output
+df_data %>% 
+  mutate(outcome = case_when(
+    arrest_made == TRUE ~ 3,
+    citation_issued == TRUE ~ 2,
+    warning_issued == TRUE ~ 1,
+    .default = 0
+  )) %>% 
+  select(arrest_made, citation_issued, warning_issued, outcome, everything())
+```
+
+```{r}
+fit_q9b <-
+  glm(
+    formula = outcome ~ subject_race,
+    data = df_data %>%
+      mutate(subject_race = fct_relevel(subject_race, "white")),
+    family = "binomial"
+  )
+
+fit_q9b %>% tidy()
+
+fit_q9c <-
+  glm(
+    formula = outcome ~ subject_race + subject_sex,
+    data = df_data %>%
+      mutate(subject_race = fct_relevel(subject_race, "white")),
+    family = "binomial"
+  )
+
+fit_q9c %>% tidy()
+```
+
 **Observations**:
 
-- Document your question and findings
+- It's hard to compare differences between counties because there are so many of them, but there do appear to be significant differences, such as Nantucket being a lot more likely for an arrest to occur. 
+- There likelihood of a worse outcome during a stop is influenced by the subject's race, but surprisingly Asian, Hispanic, and other races are more influenced than Black drivers.
+- I also tried adding in sex/gender to see how that might influence outcomes, and unsurprisingly female drivers tend to receive better outcomes than male drivers.
 
 ## Further Reading
 <!-- -------------------------------------------------- -->
