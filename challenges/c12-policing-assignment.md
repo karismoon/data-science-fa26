@@ -654,9 +654,7 @@ fit_q9c %>% tidy()
 - There likelihood of a worse outcome during a stop is influenced by the
   subject’s race, but surprisingly Asian, Hispanic, and other races are
   more influenced than Black drivers.
-- I also tried adding in sex/gender to see how that might influence
-  outcomes, and unsurprisingly female drivers tend to receive better
-  outcomes than male drivers.
+  <!-- - I also tried adding in sex/gender to see how that might influence outcomes, and unsurprisingly female drivers tend to receive better outcomes than male drivers. -->
 
 ## Further Reading
 
