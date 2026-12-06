@@ -191,10 +191,10 @@ various locations along the RADIATED SECTION.
 ``` r
 ## TODO: Perform your initial checks
 
-# df_psaap %>% 
+# df_psaap %>%
 #   glimpse()
 
-df_psaap %>% 
+df_psaap %>%
   summary()
 ```
 
@@ -245,12 +245,11 @@ df_psaap %>%
 # df_psaap
 ```
 
-**Observations**:
-
-Looking at the summary of the data, we can look at: - the ranges for
-each variable, how much they vary - the typical value (median/mean) -
-any differences in median and mean, showing possibility of an outlier or
-a unique distribution shape
+**Observations**: - This is a dataframe entirely made of doubles - There
+are 22 columns and 140 observations Looking at the summary of the data,
+we can look at: - the ranges for each variable, how much they vary - the
+typical value (median/mean) - any differences in median and mean,
+showing possibility of an outlier or a unique distribution shape
 
 The important variables in this dataset are:
 
@@ -294,7 +293,8 @@ of fluid, for different experimental settings (e.g. different dimensions
 
 df_psaap %>% 
   ggplot(aes(x, T_norm, color = idx)) +
-  geom_point()
+  geom_point() +
+  geom_line(aes(group = idx))
 ```
 
 ![](c11-psaap-assignment_files/figure-gfm/q2-task-1.png)<!-- -->
@@ -426,7 +426,8 @@ fit_q4 %>%
     and output variables. They aren’t inputs that actively affect the
     output T_norm.
 - Which inputs are *statistically significant*, according to the model?
-  - They are all significant, they all have very small p-values.
+  - x, L, W, U_0, C_fp, d_p, I_0 are statistically significant, with
+    p-values less than .05
 - What is the regression coefficient for `x`? What about the regression
   coefficient for `T_f`?
   - x: 1.018323e+00
@@ -443,12 +444,12 @@ fit_q4 %>%
   the output `T_norm`; so they are all “significant” in that sense. What
   does this tell us about the limitations of statistical significance
   for interpreting regression coefficients?
-  - An input can have a statistically significant effect, but that
-    doesn’t mean that it has a significant effect on the output. We need
-    to be careful when interpreting results to make sure that we look at
-    not only the statistical significance of an input, but also its
-    magnitude compared to its standard deviation to see if changes of
-    that magnitude actually matter.
+  - Statistical significance is the confidence we can have that an
+    effect exists, rather than a concrete yes or no answer. We can look
+    at the model and see that the inputs that aren’t statistically
+    significant probably have some effect on the output, we just might
+    not be sure what that is exactly or be able to be confident about
+    that effect.
 
 ## Contrasting CI and PI
 
