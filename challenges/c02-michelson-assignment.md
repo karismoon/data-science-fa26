@@ -224,12 +224,12 @@ human judgment.\[2\]
 ## Your code here!
 
 TRUE_ERROR <- LIGHTSPEED_VACUUM - LIGHTSPEED_MICHELSON
-ERROR_DIFF <- TRUE_ERROR - LIGHTSPEED_PM
+ERROR_DIFF <- abs(TRUE_ERROR) - abs(LIGHTSPEED_PM)
 
 ERROR_DIFF
 ```
 
-    ## [1] -202.542
+    ## [1] 100.542
 
 ``` r
 LIGHTSPEED_PM
@@ -246,8 +246,9 @@ TRUE_ERROR
 **Observations**: - Is Michelson’s estimate of the error (his
 uncertainty) greater or less than the true error? - His uncertainty is
 less than the true error. - Make a quantitative comparison between
-Michelson’s uncertainty and his error. - His uncertainty was 51, while
-his error was 151.542.
+Michelson’s uncertainty and his error. - There was a difference of
+100.542, the absolute value of his uncertainty is much smaller than the
+absolute value of the true error.
 
 The following plot shows all of Michelson’s data as a [control
 chart](https://en.wikipedia.org/wiki/Control_chart); this sort of plot
@@ -329,13 +330,14 @@ df_q2 %>%
 ![](c02-michelson-assignment_files/figure-gfm/q4-cf-real-simulated-1.png)<!-- -->
 
 **Observations**: Similarities - The two plots follow the same shapes,
-with peaks/valleys happening on the same days in the same order. - The
-spreads of the measurements for each day also seem about the same, i.e.,
-the individual measurements for one are not more or less spread out than
-the other. Differences - The simulated data is more consistent and
-within the expected values at the beginning, but peaks above the
-expected values near the end of the measurement period, while the actual
-values follow the opposite pattern.
+with peaks/valleys happening on the same days in the same order. -
+Majority of both data are within the expected values (the dashed lines).
+Differences - The mean trend line of the simulated data stays closer
+within the expected values at the beginning of the data and has outliers
+outside of it near the end, while the mean trend line of the real data
+goes outside of the expected values near the beginning and stays closer
+within them near the end. - The real data also has more extreme outliers
+that are further from the expected values.
 
 ### **q5** You have access to a few other variables. Construct a **at least three** visualizations of `VelocityVacuum` against these other factors. Are there other patterns in the data that might help explain the difference between Michelson’s estimate and `LIGHTSPEED_VACUUM`?
 
@@ -343,8 +345,7 @@ values follow the opposite pattern.
 df_q2 %>%
   ggplot(
     mapping = aes(
-      x = VelocityVacuum,
-      y = Temp,
+      Temp, VelocityVacuum,
       colour = Distinctness
   )) +
   geom_point()
@@ -374,9 +375,17 @@ df_q2 %>%
 
 ![](c02-michelson-assignment_files/figure-gfm/unnamed-chunk-3-1.png)<!-- -->
 
-- It looks like the spread of measurements across dates was also pretty
-  consistent
-- There is a bit of an outlier on Jun 9, when the temperature was higher
+- Generally points are grouped together based on temperature, but there
+  are some outliers like June 7 or June 13 which have very spread out
+  points measured near the same temperature.
+- Even within days, there is a good amount of variation, meaning it’s
+  coming from something else besides temperature or something that
+  changes day to day.
+- The measurements also seem to converge over time in the shape of a
+  funnel (earlier measurements are more spread out, while later
+  measurements are closer to each other), suggesting that with practice
+  the measurements became more accurate or something else was
+  influencing the measurements later on.
 
 ``` r
 df_q2 %>% 
@@ -387,6 +396,13 @@ df_q2 %>%
 ![](c02-michelson-assignment_files/figure-gfm/unnamed-chunk-4-1.png)<!-- --> -
 This shows that there are indeed more distinct images in higher
 temperatures
+
+It looks like some factors affecting the accuracy of the measurement
+might be shown in this data, lower temperatures made it harder to get a
+distinct image so the measurements at lower temperatures are probably
+less accurate. The precision of the measurements also differed from day
+to day, with higher precision later on (the measurements became closer
+to each other in value).
 
 ## Bibliography
 
