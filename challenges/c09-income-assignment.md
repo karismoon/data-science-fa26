@@ -530,7 +530,7 @@ df_data %>%
 
 - Document your observations here.
   - The largest confidence intervals are all from bigger families,
-    suggesting more variation in bigger families.
+    meaning greater uncertainty in estimates for bigger families.
   - 2 person families tend to have lower median incomes.
   - It is difficult to pick out overall patterns among families across
     counties.
@@ -569,12 +569,17 @@ df_data %>%
 
 - What *overall* trend do you see between `SE` and population? Why might
   this trend exist?
-  - Lower population means lower standard error
-  - This trend might exist because higher population usually introduces
-    higher variability, causing higher standard error
+  - Lower population has higher standard error
+  - This trend might exist because bigger populations will lead to
+    bigger sample sizes if the sample method takes a set proportion of
+    the population as the sample. Bigger sample sizes means the formula
+    for standard error calculation will have a bigger denominator,
+    decreasing the standard error.
 - What does this *overall* trend tell you about the relative ease of
   studying small vs large counties?
-  - Studying smaller counties is easier
+  - Studying larger counties makes it easier to make more certain
+    observations, since the standard error is smaller we can be more
+    confident in our observations about them.
 
 # Going Further
 
@@ -683,9 +688,9 @@ df_by_race %>%
 
 ![](c09-income-assignment_files/figure-gfm/unnamed-chunk-1-1.png)<!-- --> -
 I did not expect Asians to have the highest median income. - White
-households have the smallest range of incomes. - I think American Indian
-and Alaska Native have the largest range, I wonder what the reason for
-that would be.
+households have the smallest interquartile range of incomes. - I think
+American Indian and Alaska Native have the largest range, I wonder what
+the reason for that would be.
 
 Ideas:
 
