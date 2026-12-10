@@ -72,12 +72,11 @@ df_titanic %>% summarize(total = sum(n))
 
 **Observations**:
 
-- 2,208 vs. 2,201
+- 2,207 vs. 2,201
 - Are there any differences?
-  - The Wikipedia page says there were 7 more people than what the dataset says
+  - The Wikipedia page says there were 6 more people than what the dataset says
 - If yes, what might account for those differences?
-  - Maybe some people who were supposed to board or bought tickets weren't on
-    the ship when the sank. 
+  - The wikipedia count also changed in between the last time I looked at it and now - it used to be 2,208 and now it says 2,207. I was curious about this change, so I looked at the edit history and it says "updated numbers based on most recent released research by Gunther Babler who found a fireman listed as missing on Titanic was, in fact, on another White Star ship entirely. added reference and updated Petersen note alongside that." This same error might have happened in the opposite direction - the old count thought that certain missing people were on a different ship but they were actually on the Titanic.
 
 ### __q3__ Create a plot showing the count of persons who *did* survive, along with aesthetics for `Class` and `Sex`. Document your observations below.
 
@@ -131,6 +130,8 @@ df_prop %>%
 
 - Women always have a higher proportion of survivors than men when looking 
 just at proportions.
+- For men, the proportion of survivors goes down with each class.
+- For women, the proportion of 1st and 2nd class survivors are about the same. The proportion of 3rd class and Crew survivors are about the same.
 - Is there anything *fishy* going on in your plot?
   - How can prop be higher than 1?
 
