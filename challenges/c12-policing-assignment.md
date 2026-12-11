@@ -486,66 +486,6 @@ fit_q8 %>% tidy()
 
 ### **q9** Go deeper: Pose at least one more question about the data and fit at least one more model in support of answering that question.
 
-Are certain counties more likely to have arrests made?
-
-``` r
-# Check if there are a good number of records for each county
-
-df_data %>% 
-  group_by(county_name) %>% 
-  summarize(count = n()) %>% 
-  arrange(desc(count))
-```
-
-    ## # A tibble: 15 × 2
-    ##    county_name        count
-    ##    <chr>              <int>
-    ##  1 Worcester County  661043
-    ##  2 Suffolk County    548017
-    ##  3 Middlesex County  523257
-    ##  4 Hampden County    371722
-    ##  5 Norfolk County    271020
-    ##  6 Essex County      259037
-    ##  7 Bristol County    188396
-    ##  8 Plymouth County   166702
-    ##  9 Berkshire County  127399
-    ## 10 Franklin County    99730
-    ## 11 Barnstable County  97767
-    ## 12 Hampshire County   85024
-    ## 13 <NA>                6666
-    ## 14 Nantucket County    5781
-    ## 15 Dukes County        4677
-
-``` r
-fit_q9a <-
-  glm(
-    formula = arrest_made ~ county_name,
-    data = df_data %>% 
-      mutate(county_name = fct_relevel(county_name, "Worcester County")),
-    family = "binomial"
-  )
-
-fit_q9a %>% tidy()
-```
-
-    ## # A tibble: 14 × 5
-    ##    term                         estimate std.error statistic  p.value
-    ##    <chr>                           <dbl>     <dbl>     <dbl>    <dbl>
-    ##  1 (Intercept)                  -3.64      0.00780  -467.    0       
-    ##  2 county_nameBarnstable County -0.0969    0.0226     -4.28  1.86e- 5
-    ##  3 county_nameBerkshire County  -0.478     0.0237    -20.2   1.51e-90
-    ##  4 county_nameBristol County     0.699     0.0131     53.2   0       
-    ##  5 county_nameDukes County      -0.00985   0.0936     -0.105 9.16e- 1
-    ##  6 county_nameEssex County       0.557     0.0124     45.0   0       
-    ##  7 county_nameFranklin County   -0.554     0.0274    -20.3   2.63e-91
-    ##  8 county_nameHampden County     0.172     0.0124     13.9   8.40e-44
-    ##  9 county_nameHampshire County  -0.504     0.0288    -17.5   1.15e-68
-    ## 10 county_nameMiddlesex County   0.0227    0.0117      1.94  5.19e- 2
-    ## 11 county_nameNantucket County   0.636     0.0626     10.2   3.07e-24
-    ## 12 county_nameNorfolk County    -0.135     0.0152     -8.91  5.06e-19
-    ## 13 county_namePlymouth County    0.143     0.0165      8.68  4.06e-18
-    ## 14 county_nameSuffolk County    -0.260     0.0125    -20.8   1.80e-96
-
 Does race affect the likelihood of receiving a warning vs. citation
 vs. arrest?
 
@@ -569,7 +509,7 @@ df_data %>%
     ## #   search_basis <fct>, reason_for_stop <chr>, vehicle_type <chr>, …
 
 ``` r
-# Make a new column showing output
+# Make a new column showing severity of output
 df_data %>% 
   mutate(outcome = case_when(
     arrest_made == TRUE ~ 3,

@@ -272,30 +272,6 @@ fit_q8 %>% tidy()
 
 ### __q9__ Go deeper: Pose at least one more question about the data and fit at least one more model in support of answering that question.
 
-Are certain counties more likely to have arrests made?
-
-```{r}
-# Check if there are a good number of records for each county
-
-df_data %>% 
-  group_by(county_name) %>% 
-  summarize(count = n()) %>% 
-  arrange(desc(count))
-```
-
-
-```{r}
-fit_q9a <-
-  glm(
-    formula = arrest_made ~ county_name,
-    data = df_data %>% 
-      mutate(county_name = fct_relevel(county_name, "Worcester County")),
-    family = "binomial"
-  )
-
-fit_q9a %>% tidy()
-```
-
 Does race affect the likelihood of receiving a warning vs. citation vs. arrest?
 
 ```{r}
@@ -309,7 +285,7 @@ df_data %>%
 ```
 
 ```{r}
-# Make a new column showing output
+# Make a new column showing severity of output
 df_data %>% 
   mutate(outcome = case_when(
     arrest_made == TRUE ~ 3,
