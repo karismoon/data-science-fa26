@@ -651,7 +651,8 @@ df_normalized %>%
 
 **Observations**:
 
-- (Note your observations here!)
+- Mean cases from q6: 20134
+- Mean deaths from q6: 267.8
 
 Top cases per 100K
 
@@ -668,6 +669,8 @@ Top cases per 100K
 | Jim Hogg                 | Texas        | 50132.53      | 5282       |
 | Kusilvak Census Area     | Alaska       | 49817.03      | 8198       |
 
+These are about 10 times higher than the mean number of cases.
+
 Top deaths per 100K
 
 | County            | State        | deaths_per100k | Population |
@@ -682,6 +685,8 @@ Top deaths per 100K
 | Loving            | Texas        | 980.3922       | 102        |
 | Robertson         | Kentucky     | 979.9347       | 2143       |
 | Martinsville city | Virginia     | 946.4926       | 13101      |
+
+These are about 5 times higher than the mean number of deaths.
 
 - These are all smaller counties
 
@@ -714,19 +719,20 @@ Top deaths per 100K
 
 ``` r
 df_normalized %>% 
+  filter_out(is.na(cases_per100k)) %>% 
+  mutate(state = fct_reorder(state, cases_per100k)) %>%
   ggplot(aes(state,cases_per100k)) +
   geom_boxplot() +
   scale_y_log10() +
   coord_flip()
 ```
 
-    ## Warning: Removed 28822 rows containing non-finite outside the scale range
-    ## (`stat_boxplot()`).
-
 ![](c06-covid19-assignment_files/figure-gfm/unnamed-chunk-1-1.png)<!-- -->
 
 ``` r
-df_normalized %>% 
+df_normalized %>%
+  filter_out(is.na(deaths_per100k)) %>% 
+  mutate(state = fct_reorder(state, deaths_per100k)) %>%
   ggplot(aes(state,deaths_per100k)) +
   geom_boxplot() +
   scale_y_log10() +
@@ -735,7 +741,7 @@ df_normalized %>%
 
     ## Warning in scale_y_log10(): log-10 transformation introduced infinite values.
 
-    ## Warning: Removed 339184 rows containing non-finite outside the scale range
+    ## Warning: Removed 252757 rows containing non-finite outside the scale range
     ## (`stat_boxplot()`).
 
 ![](c06-covid19-assignment_files/figure-gfm/unnamed-chunk-1-2.png)<!-- -->
